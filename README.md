@@ -2,58 +2,71 @@
 
 ![Consulta DNS](assets/previa.svg)
 
-Ferramenta para consultar os registros DNS públicos de qualquer domínio — para onde o site aponta, quem recebe o e-mail, quais servidores administram a zona — com uma leitura rápida em português simples, sem precisar decorar comando.
-
-A consulta sai do navegador da pessoa direto para um resolvedor público, usando DNS over HTTPS. Não há servidor próprio no meio.
+**Consulta e interpretação de registros DNS**
 
 ## Demonstração
 
 ▶ [Acessar a Consulta DNS](https://isabellyyvitoria.github.io/dns/)
 
-## O problema
+## Contexto
 
-Muita coisa que "parou de funcionar" é DNS: o site trocou de servidor e o registro A ficou antigo, o e-mail não chega porque o MX aponta para o lugar errado, a verificação de domínio não passa porque o TXT foi publicado no nome errado.
+Problemas de resolução de nomes podem afetar o acesso a sites, o recebimento de e-mails e a validação de domínios. A análise dessas situações frequentemente exige conhecimento de comandos e registros específicos do DNS.
 
-Conferir isso normalmente exige terminal (`nslookup`, `dig`) ou sites cheios de propaganda e termo técnico sem explicação. Para quem está começando em redes ou suporte, falta uma ferramenta direta: digitar o domínio e ler a resposta entendendo o que ela significa.
+## Objetivo
 
-## A solução
+Desenvolver uma ferramenta web que permita consultar registros DNS públicos e apresentar seus resultados de maneira organizada e compreensível.
 
-A Consulta DNS recebe um domínio (pode colar o endereço completo, com `https://` e caminho) e mostra os registros em tabelas simples, com TTL traduzido para linguagem comum ("5 min", "1 dia"):
+## Solução desenvolvida
 
-- registros A, AAAA, CNAME, MX, TXT, NS, SOA e CAA, marcáveis um a um;
-- resolvedor à escolha: Cloudflare (1.1.1.1), Google (8.8.8.8) ou **os dois comparando** — útil para acompanhar propagação depois de uma alteração;
-- **leitura rápida** com conclusões diretas: para onde o domínio aponta, quem recebe o e-mail, se há SPF publicado e com qual rigor, se o domínio declara MX nulo, verificações de propriedade no TXT e validação DNSSEC quando o resolvedor informa;
-- MX ordenado por prioridade, apelidos CNAME indicados quando a resposta passa por um;
-- domínio inexistente explicado como NXDOMAIN em português, sem código solto;
-- IP digitado vira consulta reversa (PTR) automaticamente;
-- copiar o resultado ou baixar em `.txt`, histórico das consultas recentes no próprio navegador;
-- glossário curto do que cada registro significa, na própria página.
+A Consulta DNS recebe um domínio, realiza consultas por DNS over HTTPS e apresenta os registros encontrados, permitindo inclusive comparar respostas de diferentes resolvedores públicos.
 
-## Como usar
+## Funcionalidades
 
-1. Digite ou cole o domínio.
-2. Marque os registros que quer ver (os essenciais já vêm marcados).
-3. Escolha o resolvedor — ou os dois, para comparar.
-4. Clique em **Consultar** e leia a leitura rápida antes das tabelas.
+- Consulta de registros A, AAAA, CNAME, MX, TXT, NS, SOA e CAA.
+- Seleção de registros para consulta.
+- Utilização dos resolvedores Cloudflare e Google.
+- Comparação entre resolvedores.
+- Interpretação de respostas DNS.
+- Visualização de TTL em linguagem simples.
+- Organização de registros MX por prioridade.
+- Identificação de respostas NXDOMAIN.
+- Consulta reversa PTR a partir de um endereço IP.
+- Interpretação de informações relacionadas a SPF e DNSSEC.
+- Histórico de consultas recentes.
+- Exportação e cópia de resultados.
 
-## Limites honestos
+## Decisões técnicas
 
-- A resposta é a visão do resolvedor público escolhido, com o cache dele. Logo depois de uma alteração de DNS, resolvedores diferentes podem responder diferente até o TTL vencer; a ferramenta mostra a divergência em vez de escondê-la.
-- Só consulta registros públicos. Não enxerga DNS interno de empresa nem edita registro nenhum.
-- O resolvedor escolhido recebe as consultas (é assim que DNS over HTTPS funciona); a ferramenta em si não guarda nem envia nada para outro lugar. O histórico fica no navegador da pessoa.
-- Sem conexão com o resolvedor, a consulta falha com aviso claro — nada é inventado.
-
-## O que pratiquei
-
-- Estrutura do DNS: zona, registros A/AAAA/CNAME/MX/TXT/NS/SOA/CAA, TTL e cache.
-- DNS over HTTPS com resposta em JSON, nos resolvedores da Cloudflare e do Google.
-- Segurança de e-mail na prática: MX, MX nulo, SPF e o que a ausência dele significa.
-- Propagação: por que duas consultas honestas podem discordar por um tempo.
-- Traduzir resposta técnica em conclusão que uma pessoa de suporte consegue usar.
+A aplicação utiliza a Fetch API para realizar consultas DNS over HTTPS diretamente aos resolvedores públicos. A interpretação das respostas é realizada em JavaScript, com apresentação dos resultados em tabelas e informações explicativas.
 
 ## Tecnologias
 
-HTML, CSS e JavaScript separados, sem framework. Fetch API para o DNS over HTTPS, `localStorage` só para tema e histórico de consultas.
+- HTML
+- CSS
+- JavaScript
+- Fetch API
+- DNS over HTTPS
+- LocalStorage
+
+## Testes
+
+12 verificações automatizadas aprovadas, incluindo validação de domínios, consulta reversa, interpretação de registros e comparação entre resolvedores. Também foram realizadas consultas contra os resolvedores públicos reais.
+
+```bash
+node tests/dns.test.mjs
+```
+
+## Limitações
+
+A ferramenta consulta somente registros DNS públicos. Não permite visualizar zonas DNS internas de empresas nem alterar configurações de domínios.
+
+## Resultado
+
+Uma ferramenta de apoio ao diagnóstico de infraestrutura de redes, demonstrando conhecimentos de DNS, resolução de nomes, registros de domínio e interpretação de respostas de resolvedores.
+
+## Repositório
+
+[https://github.com/isabellyyvitoria/dns](https://github.com/isabellyyvitoria/dns)
 
 ## Estrutura
 
@@ -68,16 +81,8 @@ dns/
     └── dns.test.mjs
 ```
 
-## Testes
+## Desenvolvedora
 
-Os testes automatizados foram executados com sucesso: 12 verificações aprovadas, sem falhas — limpeza de endereço colado, domínio inválido, consulta reversa, formatação de TTL, interpretação das respostas, ordenação de MX, MX nulo, leitura rápida, comparação entre resolvedores e texto para copiar.
+Isabelly Santos — técnica em Redes de Computadores e fundadora do TIABC Vagas.
 
-Além disso, a consulta foi exercitada contra os resolvedores reais da Cloudflare e do Google, incluindo um domínio com MX nulo e um domínio inexistente (NXDOMAIN).
-
----
-
-**Isabelly Santos**
-
-Técnica em Redes de Computadores e fundadora do TIABC Vagas.
-
-<a href="https://www.linkedin.com/in/isabellysvantos/" title="LinkedIn"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" alt="LinkedIn" width="22" height="22"/></a>&nbsp;&nbsp;<a href="https://github.com/isabellyyvitoria" title="GitHub"><img src="https://cdn.simpleicons.org/github/8b949e" alt="GitHub" width="22" height="22"/></a>
+[LinkedIn](https://www.linkedin.com/in/isabellysvantos) · [GitHub](https://github.com/isabellyyvitoria)
