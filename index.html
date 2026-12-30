@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Consulte registros DNS públicos (A, AAAA, MX, TXT, NS e outros) de qualquer domínio, direto do navegador, via DNS over HTTPS.">
+  <title>Consulta DNS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="barra-topo">
+    <span class="barra-titulo">Consulta DNS</span>
+    <button id="botao-tema" class="botao-barra" type="button" aria-label="Alternar tema claro e escuro">Tema escuro</button>
+  </div>
+
+  <div class="folha">
+    <p class="frase">Veja para onde um domínio aponta: site, e-mail e os registros que fazem tudo funcionar.</p>
+    <p class="nota">A consulta é feita do seu navegador para um resolvedor público (Cloudflare ou Google) usando DNS over HTTPS. Nada é enviado para servidor meu.</p>
+
+    <form id="formulario">
+      <fieldset class="secao">
+        <legend>1. Domínio</legend>
+        <label class="rotulo-campo" for="dominio"><strong>Domínio ou endereço:</strong></label>
+        <input id="dominio" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"
+               placeholder="exemplo.com.br" value="">
+        <p class="nota">Pode colar o endereço completo, com https:// e caminho, que eu limpo. Também aceita IP para consulta reversa (PTR).</p>
+        <p class="exemplos">Exemplos:
+          <button type="button" class="botao-exemplo" data-dominio="tiabcvagas.com.br">tiabcvagas.com.br</button>
+          <button type="button" class="botao-exemplo" data-dominio="google.com">google.com</button>
+          <button type="button" class="botao-exemplo" data-dominio="wikipedia.org">wikipedia.org</button>
+        </p>
+      </fieldset>
+
+      <fieldset class="secao">
+        <legend>2. Registros</legend>
+        <div class="tipos" id="tipos">
+          <label><input type="checkbox" value="A" checked> A <span class="nota">(IPv4 do site)</span></label>
+          <label><input type="checkbox" value="AAAA" checked> AAAA <span class="nota">(IPv6)</span></label>
+          <label><input type="checkbox" value="CNAME"> CNAME <span class="nota">(apelido)</span></label>
+          <label><input type="checkbox" value="MX" checked> MX <span class="nota">(e-mail)</span></label>
+          <label><input type="checkbox" value="TXT" checked> TXT <span class="nota">(SPF, verificações)</span></label>
+          <label><input type="checkbox" value="NS" checked> NS <span class="nota">(servidores DNS)</span></label>
+          <label><input type="checkbox" value="SOA"> SOA <span class="nota">(autoridade da zona)</span></label>
+          <label><input type="checkbox" value="CAA"> CAA <span class="nota">(quem emite certificado)</span></label>
+        </div>
+        <p class="acoes-rapidas">
+          <button type="button" id="marcar-todos">Marcar todos</button>
+          <button type="button" id="marcar-essenciais">Só os essenciais</button>
+        </p>
+      </fieldset>
+
+      <fieldset class="secao">
+        <legend>3. Resolvedor</legend>
+        <div class="resolvedores">
+          <label><input type="radio" name="resolvedor" value="cloudflare" checked> Cloudflare (1.1.1.1)</label>
+          <label><input type="radio" name="resolvedor" value="google"> Google (8.8.8.8)</label>
+          <label><input type="radio" name="resolvedor" value="ambos"> Os dois, comparando <span class="nota">(útil para ver propagação)</span></label>
+        </div>
+      </fieldset>
+
+      <p class="acoes">
+        <button id="botao-consultar" class="botao-primario" type="submit">Consultar</button>
+        <span id="estado" class="nota" role="status"></span>
+      </p>
+    </form>
+
+    <div id="erro" class="caixa-erro" hidden></div>
+
+    <section id="resultado" hidden>
+      <h2 id="resultado-titulo">Resultado</h2>
+      <p class="nota" id="resultado-nota"></p>
+
+      <fieldset class="secao">
+        <legend>Leitura rápida</legend>
+        <ul id="leitura" class="leitura"></ul>
+      </fieldset>
+
+      <div id="tabelas"></div>
+
+      <p class="acoes">
+        <button type="button" id="botao-copiar">Copiar resultado</button>
+        <button type="button" id="botao-baixar">Baixar .txt</button>
+        <span id="aviso-copia" class="nota" role="status"></span>
+      </p>
+    </section>
+
+    <fieldset class="secao" id="secao-historico" hidden>
+      <legend>Consultas recentes</legend>
+      <ul id="historico" class="historico"></ul>
+      <p class="acoes-rapidas"><button type="button" id="limpar-historico">Limpar histórico</button></p>
+    </fieldset>
+
+    <fieldset class="secao">
+      <legend>O que cada registro significa</legend>
+      <dl class="glossario">
+        <dt>A</dt><dd>Endereço IPv4 do servidor que responde pelo domínio. É para onde o navegador vai.</dd>
+        <dt>AAAA</dt><dd>O mesmo, em IPv6.</dd>
+        <dt>CNAME</dt><dd>Apelido: este nome aponta para outro nome, e vale o endereço dele.</dd>
+        <dt>MX</dt><dd>Servidores que recebem o e-mail do domínio, com prioridade (menor recebe primeiro).</dd>
+        <dt>TXT</dt><dd>Texto livre usado para verificações e segurança de e-mail, como SPF e DMARC.</dd>
+        <dt>NS</dt><dd>Servidores DNS responsáveis pela zona do domínio.</dd>
+        <dt>SOA</dt><dd>Registro de autoridade da zona: servidor principal e tempos de atualização.</dd>
+        <dt>CAA</dt><dd>Quais autoridades podem emitir certificado HTTPS para o domínio.</dd>
+        <dt>TTL</dt><dd>Por quanto tempo a resposta pode ficar em cache. Mudança de DNS demora até o TTL vencer para todo mundo ver.</dd>
+      </dl>
+      <p class="nota">Limite honesto: a resposta é a visão do resolvedor público escolhido, com o cache dele. Logo depois de uma alteração, dois resolvedores podem responder diferente até o TTL vencer — por isso existe a opção de comparar.</p>
+    </fieldset>
+
+    <footer class="rodape">
+      <p><strong>Isabelly Santos</strong> — Técnica em Redes de Computadores e fundadora do TIABC Vagas.</p>
+      <p>
+        <a href="https://www.linkedin.com/in/isabellysvantos/">LinkedIn</a> ·
+        <a href="https://github.com/isabellyyvitoria">GitHub</a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

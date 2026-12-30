@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+  <rect width="1200" height="300" fill="#ffffff"/>
+  <rect width="1200" height="64" fill="#1e5c3a"/>
+  <text x="48" y="42" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#ffffff">Consulta DNS</text>
+  <text x="48" y="118" font-family="Arial, sans-serif" font-size="26" fill="#1d2120">Veja para onde um domínio aponta: site, e-mail e os registros</text>
+  <text x="48" y="152" font-family="Arial, sans-serif" font-size="26" fill="#1d2120">que fazem tudo funcionar.</text>
+  <text x="48" y="212" font-family="Consolas, monospace" font-size="21" fill="#5a605d">A     192.0.2.10            TTL 5 min</text>
+  <text x="48" y="244" font-family="Consolas, monospace" font-size="21" fill="#5a605d">MX    10 mx.exemplo.com     TTL 1 h</text>
+  <text x="48" y="276" font-family="Consolas, monospace" font-size="21" fill="#5a605d">TXT   v=spf1 -all          TTL 5 min</text>
+</svg>
